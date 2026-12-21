@@ -130,8 +130,8 @@ function calc(){
   }
 
   if(!CASCADE[total]){
-    r2.innerHTML='<span class="warn">Le tableau de la cascade s’arrête à 46 zombies au départ.</span>';
-    t2="Cascade : tableau limité à 46 zombies.";
+    r2.innerHTML='<span class="warn">Au-delà de 46 zombies, la cascade n’est pas connue. Calcul du désespoir simple :</span><br>'+r1.innerHTML;
+    t2="Au-delà de 46 zombies : désespoir simple. "+t1;
   }else{
     var c=CASCADE[total],e2=c[0]-d;
     if(e2<=0){
