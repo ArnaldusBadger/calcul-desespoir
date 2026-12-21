@@ -106,6 +106,14 @@ var CASCADE={1:[1,0,0],2:[2,0,0],3:[3,0,0],4:[3,1,0],5:[4,1,0],6:[5,1,0],7:[5,2,
 
 function morts(k){return Math.max(0,Math.floor((k-1)/2));}
 function minimum(n){for(var k=0;k<=n;k++){if(n-k<=morts(k))return k;}return n;}
+// Formule déduite du tableau (identique au tableau de 1 à 46 zombies) :
+// jusqu'à 9 zombies = désespoir simple ; à partir de 10 : à tuer = (4n+8)/7 arrondi à l'inférieur,
+// puis les zombies restants meurent : un tiers (arrondi inf.) le lendemain, le reste lors de l'attaque.
+function cascadeCalc(n){
+  var k=n<=9?Math.min(n,Math.floor(2*n/3)+1):Math.floor((4*n+8)/7);
+  var D=n-k,d2=Math.floor(D/3);
+  return [k,D-d2,d2];
+}
 var last="";
 
 function calc(){
@@ -129,20 +137,20 @@ function calc(){
     t1="Tues-en encore "+encore+" : les "+(z-encore)+" derniers mourront de désespoir cette nuit.";
   }
 
-  if(!CASCADE[total]){
-    r2.innerHTML='<span class="warn">Au-delà de 46 zombies, la cascade n’est pas connue. Calcul du désespoir simple :</span><br>'+r1.innerHTML;
-    t2="Au-delà de 46 zombies : désespoir simple. "+t1;
+  var c=CASCADE[total],est=false;
+  if(!c){c=cascadeCalc(total);est=true;}
+  var e2=c[0]-d;
+  if(e2<=0){
+    r2.innerHTML='<span class="ok">✅ Tu en as déjà tué assez !</span> Il n’y aura plus aucun zombie après-demain 💀';
+    t2="Cascade : déjà assez tué, plus aucun zombie après-demain.";
   }else{
-    var c=CASCADE[total],e2=c[0]-d;
-    if(e2<=0){
-      r2.innerHTML='<span class="ok">✅ Tu en as déjà tué assez !</span> Il n’y aura plus aucun zombie après-demain 💀';
-      t2="Cascade : déjà assez tué, plus aucun zombie après-demain.";
-    }else{
-      r2.innerHTML='Tues-en encore <b>'+e2+'</b> ('+c[0]+' au total) :<ul>'
-        +'<li><b>'+c[1]+'</b> mourront de désespoir lors de l’attaque</li>'
-        +'<li><b>'+c[2]+'</b> lors de l’attaque du lendemain</li></ul>Plus aucun zombie après-demain ! 💀';
-      t2="Cascade : tues-en encore "+e2+" ("+c[0]+" au total). "+c[1]+" meurent lors de l’attaque, "+c[2]+" le lendemain.";
-    }
+    r2.innerHTML='Tues-en encore <b>'+e2+'</b> ('+c[0]+' au total) :<ul>'
+      +'<li><b>'+c[1]+'</b> mourront de désespoir lors de l’attaque</li>'
+      +'<li><b>'+c[2]+'</b> lors de l’attaque du lendemain</li></ul>Plus aucun zombie après-demain ! 💀';
+    t2="Cascade : tues-en encore "+e2+" ("+c[0]+" au total). "+c[1]+" meurent lors de l’attaque, "+c[2]+" le lendemain.";
+  }
+  if(est){
+    r2.innerHTML+='<br><span class="warn">Estimation : au-delà de 46 zombies, ce calcul est déduit de la tendance du tableau et n’a pas été vérifié en jeu.</span>';
   }
   last="🧟 "+total+" zombies"+(d?" ("+d+" déjà tués)":"")+"\n⚔️ "+t1+"\n🌊 "+t2;
 }
